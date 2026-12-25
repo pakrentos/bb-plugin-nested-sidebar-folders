@@ -336,7 +336,7 @@ export default async function plugin(bb: BbPluginApi) {
           const [id, ...rest] = args;
           const name = nameSchema.safeParse(rest.join(" "));
           if (id === undefined || !name.success) break;
-          return (await rename(id, name.data)) ? ok(`Renamed ${id}`) : unknownFolder(id);
+          return (await mutate(() => rename(id, name.data))) ? ok(`Renamed ${id}`) : unknownFolder(id);
         }
         case "delete": {
           const [id] = args;
