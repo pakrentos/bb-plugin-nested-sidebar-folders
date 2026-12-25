@@ -795,7 +795,7 @@ function SidebarFolders({ activeThreadId, onNavigate }: PluginThreadListProps) {
     if (needsAttention.has(folder.id) && folder.parentId !== null) needsAttention.add(folder.parentId);
   }
 
-  const createFolder = (name: string, parentId?: string) => {
+  const createFolder = (name: string, parentId: string | null) => {
     rpc.call("folder_create", { name, parentId }).catch(report);
   };
   const assignProject = (projectId: string, folderId: string | null) => {
@@ -951,7 +951,7 @@ function SidebarFolders({ activeThreadId, onNavigate }: PluginThreadListProps) {
           {unfiled.map((thread) => row(thread, true))}
         </ThreadGroup>
       )}
-      <NewFolderRow onCreate={createFolder} />
+      <NewFolderRow onCreate={(name) => createFolder(name, null)} />
       {menu !== null && (
         <FolderMenu
           menu={menu}
