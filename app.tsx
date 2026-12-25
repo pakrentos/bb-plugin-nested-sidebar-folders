@@ -316,6 +316,7 @@ interface MenuState {
 function FolderHeader({
   folder,
   collapsed,
+  itemCount,
   needsYou,
   editing,
   onToggle,
@@ -325,6 +326,7 @@ function FolderHeader({
 }: {
   folder: Folder;
   collapsed: boolean;
+  itemCount: number;
   needsYou: boolean;
   editing: boolean;
   onToggle: () => void;
@@ -346,7 +348,7 @@ function FolderHeader({
       )}
       {collapsed ? (
         <span className="shrink-0 normal-case tracking-normal text-subtle-foreground tabular-nums">
-          {folder.projectIds.length + folder.threadIds.length}
+          {itemCount}
         </span>
       ) : null}
       {collapsed && needsYou ? (
@@ -787,7 +789,15 @@ function SidebarFolders({ activeThreadId, onNavigate }: PluginThreadListProps) {
   const pinsByFolder = folderPins(folders, activeThreads);
   const tree = folderTree(folders, collapsed);
   const needsAttention = new Set<string>();
+  const itemCounts = new Map<string, number>();
   for (const { folder } of [...tree].reverse()) {
+    const itemCount = (itemCounts.get(folder.id) ?? 0)
+      + folder.threadIds.filter((id) => byId.has(id)).length
+      + folder.projectIds.filter((id) => byProject.has(id)).length;
+    itemCounts.set(folder.id, itemCount);
+    if (folder.parentId !== null) {
+      itemCounts.set(folder.parentId, (itemCounts.get(folder.parentId) ?? 0) + itemCount);
+    }
     if (folder.threadIds.some((id) => {
       const thread = byId.get(id);
       return thread?.hasPendingInteraction || thread?.isUnread;
@@ -890,6 +900,7 @@ function SidebarFolders({ activeThreadId, onNavigate }: PluginThreadListProps) {
               <FolderHeader
                 folder={folder}
                 collapsed={isCollapsed}
+                itemCount={itemCounts.get(folder.id) ?? 0}
                 needsYou={needsAttention.has(folder.id)}
                 editing={editingId === folder.id}
                 onToggle={() => toggle(folder.id)}
